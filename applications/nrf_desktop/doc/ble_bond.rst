@@ -79,8 +79,8 @@ The following diagram shows states and transitions between these states after th
    nRF Desktop Bluetooth LE bond module state diagram
 
 .. note::
-  The diagram does not present the states related to module going into standby (:c:enum:`STATE_STANDBY`, :c:enum:`STATE_DISABLED_STANDBY`, :c:enum:`STATE_DONGLE_STANDBY`).
-  For more information about the standby states, see `Standby states`_.
+  The diagram does not present the states related to the module going into standby or suspend (:c:enum:`STATE_STANDBY`, :c:enum:`STATE_DISABLED_STANDBY`, :c:enum:`STATE_DONGLE_STANDBY`, and related suspend states).
+  For more information, see `Standby and suspend states`_.
 
 Receiving ``click_event`` with a click type that is not included in the schematic will result in cancelling the ongoing operation and returning to :c:enumerator:`STATE_IDLE` or :c:enumerator:`STATE_DONGLE`.
 This does not apply to :c:enumerator:`STATE_DONGLE`.
@@ -160,30 +160,63 @@ The module can go into one of the following dongle states:
 
 .. _ble_bond_standby_states:
 
-Standby states
-==============
+Standby and suspend states
+==========================
+
+The module can enter the **standby** state, the **suspended** state, or both.
+The :ref:`nrf_desktop_power_manager` events trigger the standby state, and the CAF module suspend and resume request events trigger the suspend state.
+In these states, the module does not trigger peer operations.
+
+Standby states (``power_down_event`` / ``wake_up_event``)
+---------------------------------------------------------
 
 The module can go into one of the following standby states to make sure that the peer operations are not triggered when the device is suspended by :ref:`nrf_desktop_power_manager`:
 
-* :c:enumerator:`STATE_DISABLED_STANDBY` - The module is suspended before initialization.
-* :c:enumerator:`STATE_DONGLE_STANDBY` - The module is suspended when the dongle peer is selected.
-* :c:enumerator:`STATE_STANDBY` - The module is suspended when other Bluetooth peers are selected.
+* :c:enumerator:`STATE_DISABLED_STANDBY` - The module enters standby before initialization.
+* :c:enumerator:`STATE_DONGLE_STANDBY` - The module enters standby while the dongle peer is selected.
+* :c:enumerator:`STATE_STANDBY` - The module enters standby while other Bluetooth peers are selected.
 
 Going into the standby states and leaving these states happens in reaction to the following events:
 
-* ``power_down_event`` - On this event, the module goes into one of the standby states and the ongoing peer operation is canceled.
-* ``wake_up_event`` - On this event, the module returns from the standby state.
+* :c:struct:`power_down_event` - On this event, the module goes into one of the standby states and cancels the ongoing peer operation.
+* :c:struct:`wake_up_event` - On this event, the module returns from the standby state.
 
 .. figure:: /images/nrf_desktop_ble_bond_standby.svg
    :alt: nRF Desktop Bluetooth LE bond module standby state diagram
 
    nRF Desktop Bluetooth LE bond module standby state diagram
 
+Module suspend states (``module_suspend_req_event`` / ``module_resume_req_event``)
+----------------------------------------------------------------------------------
+
+To handle module suspend and resume request events, enable the :option:`CONFIG_DESKTOP_BLE_BOND_MODULE_SUSPEND_EVENTS` Kconfig option.
+You can then suspend and resume the module using the :c:struct:`module_suspend_req_event` and :c:struct:`module_resume_req_event` events directed at this module.
+To suspend the module automatically right after initialization, enable the :option:`CONFIG_DESKTOP_BLE_BOND_SUSPEND_ON_READY` Kconfig option.
+
+The suspend-only states mirror the standby states:
+
+* :c:enumerator:`STATE_DISABLED_SUSPENDED`
+* :c:enumerator:`STATE_DONGLE_SUSPENDED`
+* :c:enumerator:`STATE_SUSPENDED`
+
+When both standby and suspend are active, the module uses the following combined states:
+
+* :c:enumerator:`STATE_DISABLED_STANDBY_SUSPENDED`
+* :c:enumerator:`STATE_DONGLE_STANDBY_SUSPENDED`
+* :c:enumerator:`STATE_STANDBY_SUSPENDED`
+
+When the module is suspended, it reports :c:enum:`MODULE_STATE_SUSPENDED`, regardless of whether it is also in standby.
+When the module is in standby but not suspended, it reports :c:enum:`MODULE_STATE_OFF`.
+To resume peer operations, the module must exit both the standby and suspend states.
+
 Configuration
 *************
 
 The module requires the basic Bluetooth configuration, as described in :ref:`nrf_desktop_bluetooth_guide`.
 Set the :option:`CONFIG_DESKTOP_BLE_BOND_ENABLE` option to enable the module.
+Set the :option:`CONFIG_DESKTOP_BLE_BOND_MODULE_SUSPEND_EVENTS` option to handle module suspend and resume request events.
+The option is enabled by default if :kconfig:option:`CONFIG_CAF_MODULE_SUSPEND_EVENTS` is enabled.
+Set the :option:`CONFIG_DESKTOP_BLE_BOND_SUSPEND_ON_READY` option to automatically suspend the module after initialization.
 
 You can control the connected peers using the following methods:
 
@@ -289,6 +322,9 @@ This subcommand set contains the following commands:
 * :command:`remove` - Remove bonded peers for the currently selected Bluetooth local identity.
   The command instantly removes the peers for both nRF Desktop central and nRF Desktop peripheral.
   It does not start erase advertising.
+  The command is rejected if the Bluetooth stack is not ready or the module is not initialized (for example during initialization).
+  The command is rejected if the dongle peer is selected (see `Standby and suspend states`_).
+  The standby or suspend state alone does not block this command.
 
 Implementation details
 **********************
