@@ -135,6 +135,12 @@ BUILD_ASSERT(CONFIG_UDC_DWC2_USBHS_VBUS_READY_TIMEOUT > 0,
 	     "application forever when the USB cable is not connected.");
 #endif
 
+#if defined(CONFIG_DESKTOP_USB_STACK_NEXT) && defined(CONFIG_DESKTOP_USB_HID_REPORT_SENT_ON_SOF)
+BUILD_ASSERT(CONFIG_USBD_HID_IN_BUF_COUNT >= 2,
+	     "CONFIG_DESKTOP_USB_HID_REPORT_SENT_ON_SOF requires at least 2 USB HID IN buffers. "
+	     "Increase CONFIG_USBD_HID_IN_BUF_COUNT.");
+#endif
+
 static struct usbd_context *usbd_ctx;
 static bool usb_enabled;
 
