@@ -49,6 +49,10 @@ nRF Desktop
   Submitting CPU load as a :c:struct:`cpu_load_event` is controlled through the newly introduced :option:`CONFIG_DESKTOP_CPU_MEAS_RESULT_EVENT` Kconfig option.
   The feature is disabled by default if the :option:`CONFIG_DESKTOP_CPU_MEAS_RESULT_NRF_PROFILER` option is enabled.
 
+* Fixed an issue with processing keyboard LED output reports when using the HID boot protocol:
+
+  * The :ref:`nrf_desktop_usb_state` no longer drops the first byte of the boot keyboard LED output report received through the USB next stack, as this report has no report ID prefix.
+
 * Removed the deprecated ``hfclk_lock`` module and the ``CONFIG_DESKTOP_HFCLK_LOCK_ENABLE`` Kconfig option.
   For Low Latency Packet Mode (LLPM) configurations, use the :option:`CONFIG_DESKTOP_BLE_LOW_LATENCY_LOCK` Kconfig option instead.
   For HID Shorter Connection Intervals (HID SCI), you can achieve a similar effect by disabling connection subrating and setting the maximum peripheral latency to ``0`` for the active HID SCI mode (see the ``CONFIG_BT_HIDS_SCI_*_MAX_LATENCY`` Kconfig options and :ref:`nrf_desktop_ble_latency`).
