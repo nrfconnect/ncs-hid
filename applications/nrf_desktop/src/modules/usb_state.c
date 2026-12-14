@@ -1116,6 +1116,10 @@ static int get_report_next(const struct device *dev, const uint8_t type, const u
 static int set_report_next(const struct device *dev, const uint8_t type, const uint8_t id,
 			   const uint16_t len, const uint8_t *const buf)
 {
+	/* HID boot keyboard LEDs output report has no report ID prefix. */
+	if (id == REPORT_ID_RESERVED) {
+		return set_report(dev, type, id, buf, len);
+	}
 	/* Omit the first byte - HID report ID. */
 	return set_report(dev, type, id, buf + 1, len - 1);
 }
