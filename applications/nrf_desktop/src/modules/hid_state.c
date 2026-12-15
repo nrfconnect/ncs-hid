@@ -352,6 +352,11 @@ static void broadcast_keyboard_leds(void)
 	BUILD_ASSERT(REPORT_SIZE_KEYBOARD_LEDS == 1);
 
 	const struct report_state *active_rs = get_active_report_state(REPORT_ID_KEYBOARD_KEYS);
+
+	if (IS_ENABLED(CONFIG_DESKTOP_HID_BOOT_INTERFACE_KEYBOARD) && !active_rs) {
+		active_rs = get_active_report_state(REPORT_ID_BOOT_KEYBOARD);
+	}
+
 	const struct subscriber *sub = active_rs ? active_rs->subscriber : NULL;
 	size_t idx = get_output_report_idx(REPORT_ID_KEYBOARD_LEDS);
 

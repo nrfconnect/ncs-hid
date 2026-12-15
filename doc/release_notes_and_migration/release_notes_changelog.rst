@@ -52,6 +52,7 @@ nRF Desktop
 * Fixed an issue with processing keyboard LED output reports when using the HID boot protocol:
 
   * The :ref:`nrf_desktop_usb_state` no longer drops the first byte of the boot keyboard LED output report received through the USB next stack, as this report has no report ID prefix.
+  * The :ref:`nrf_desktop_hid_state` now uses the boot keyboard report subscriber to forward the keyboard LED state when no subscriber is active for the keyboard keys report.
 
 * Removed the deprecated ``hfclk_lock`` module and the ``CONFIG_DESKTOP_HFCLK_LOCK_ENABLE`` Kconfig option.
   For Low Latency Packet Mode (LLPM) configurations, use the :option:`CONFIG_DESKTOP_BLE_LOW_LATENCY_LOCK` Kconfig option instead.
